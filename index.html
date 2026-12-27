@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rayhana & Sayem Savings</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3, #764ba2);
+    min-height: 100vh;
+    padding: 14px;
+    color: #333;
+  }
+  .container { max-width: 520px; margin: 0 auto; }
+
+  /* হার্টের ভেতরে নাম */
+  .title-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .heart-title {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.95);
+    padding: 10px 24px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(255, 20, 80, 0.35);
+    border: 2px solid #ff4d6d;
+  }
+  .heart-title span {
+    font-size: 17px;
+    font-weight: 800;
+    color: #d90429;
+    letter-spacing: 0.3px;
+  }
+  .heart-title span .heart {
+    color: #ff1744;
+    font-size: 19px;
+    margin: 0 4px;
+  }
+
+  .card {
+    background: #fff; border-radius: 14px;
+    padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  }
+  .card h2 {
+    font-size: 15px; margin-bottom: 10px; color: #c9184a;
+  }
+  button {
+    width: 100%; padding: 12px; font-size: 15px;
+    font-weight: bold; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #ff4d6d, #c9184a);
+    color: #fff; cursor: pointer; margin-bottom: 6px;
+  }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: #e0e0e0; color: #333; }
+  button.small { padding: 9px; font-size: 13px; }
+  .info-row {
+    display: flex; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px solid #eee; font-size: 14px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label { color: #666; }
+  .info-row .value { font-weight: bold; }
+  .status {
+    text-align: center; padding: 9px; border-radius: 8px;
+    font-size: 13px; margin-top: 6px;
+  }
+  .status.ok { background: #e8f5e9; color: #2e7d32; }
+  .status.warn { background: #fff3e0; color: #e65100; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .box {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: bold;
+    border-radius: 6px;
+    background: #fff0f3; color: #c9184a;
+    border: 1px solid #ffb3c1;
+    user-select: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .box:active { transform: scale(0.92); }
+  .box.cut {
+    background: #2e7d32; color: #fff;
+    border-color: #1b5e20;
+    cursor: default;
+  }
+  .box.cut::after {
+    content: '✓';
+    margin-left: 2px;
+    font-size: 9px;
+  }
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: repeat(6, 1fr); }
+    .box { font-size: 10px; }
+  }
+
+  /* কনফার্মেশন পপআপ */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .popup {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 18px;
+    max-width: 320px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    animation: pop 0.2s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .popup h3 {
+    font-size: 17px; color: #c9184a; margin-bottom: 8px;
+  }
+  .popup p {
+    font-size: 14px; color: #555; margin-bottom: 18px; line-height: 1.5;
+  }
+  .popup p b { color: #2e7d32; font-size: 17px; }
+  .popup-btns {
+    display: flex; gap: 10px;
+  }
+  .popup-btns button {
+    flex: 1; margin: 0;
+  }
+  .btn-cancel {
+    background: #e0e0e0 !important; color: #333 !important;
+  }
+  .btn-ok {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20) !important;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- হার্টের ভেতরে নাম -->
+  <div class="title-wrap">
+    <div class="heart-title">
+      <span>Rayhana <span class="heart">❤</span> Sayem Savings</span>
+    </div>
+  </div>
+
+  <!-- মোট হিসাব -->
+  <div class="card">
+    <h2>মোট হিসাব</h2>
+    <div class="info-row">
+      <span class="label">এখন পর্যন্ত জমা হয়েছে</span>
+      <span class="value" id="totalSaved" style="color:#2e7d32;">৳০</span>
+    </div>
+    <div class="info-row">
+      <span class="label">কাটা বক্স</span>
+      <span class="value" id="cutCount">০ / ৩৬৫</span>
+    </div>
+    <div class="info-row">
+      <span class="label">বাকি বক্স</span>
+      <span class="value" id="leftCount">৩৬৫</span>
+    </div>
+    <div class="info-row">
+      <span class="label">৩৬৫ দিনে মোট হবে</span>
+      <span class="value" style="color:#c9184a;">৳৬৬,৭৯৫</span>
+    </div>
+    <div class="info-row">
+      <span class="label">পুরো ভরতে আরও লাগবে</span>
+      <span class="value" id="remainingAmount" style="color:#e65100;">৳৬৬,৭৯৫</span>
+    </div>
+    <div class="status" id="msg" style="display:none;"></div>
+  </div>
+
+  <!-- বক্স গ্রিড -->
+  <div class="card">
+    <h2>বক্সে ক্লিক করো — সেই নম্বরের টাকা জমা হবে</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- ব্যাকআপ -->
+  <div class="card">
+    <h2>ব্যাকআপ ও রিস্টোর</h2>
+    <button class="small" onclick="downloadBackup()">⬇️ ব্যাকআপ ডাউনলোড (.json)</button>
+    <button class="small secondary" onclick="document.getElementById('restoreFile').click()">⬆️ ব্যাকআপ রিস্টোর</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreBackup(event)">
+    <button class="small secondary" onclick="copyTextBackup()">📋 টেক্সট কপি করো</button>
+    <div class="status ok" id="backupMsg" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- কনফার্মেশন পপআপ -->
+<div class="overlay" id="overlay">
+  <div class="popup">
+    <h3>নিশ্চিত করো</h3>
+    <p>তুমি কি <b id="confirmAmount">০</b> টাকা জমা দিতে চাও?<br>
+       <span style="font-size:12px;color:#999;">একবার জমা দিলে আর পরিবর্তন করা যাবে না।</span>
+    </p>
+    <div class="popup-btns">
+      <button class="btn-cancel" onclick="closePopup()">না</button>
+      <button class="btn-ok" onclick="confirmYes()">হ্যাঁ, জমা দাও</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 365;
+const TOTAL_POSSIBLE = 66795; // ১ থেকে ৩৬৫ পর্যন্ত যোগফল
+let pendingDay = null;
+
+let state = JSON.parse(localStorage.getItem('rayhana_sayem_savings')) || {
+  cut: [],
+  totalSaved: 0
+};
+
+function saveState() {
+  localStorage.setItem('rayhana_sayem_savings', JSON.stringify(state));
+}
+
+function formatTaka(n) {
+  return '৳' + n.toLocaleString('bn-BD');
+}
+
+/* বক্সে ক্লিক করলে পপআপ দেখাবে */
+function askDeposit(day) {
+  if (state.cut.includes(day)) {
+    showMsg(day + ' নম্বর বক্স আগেই কাটা হয়েছে!', 'warn');
+    return;
+  }
+  pendingDay = day;
+  document.getElementById('confirmAmount').textContent = day;
+  document.getElementById('overlay').classList.add('show');
+}
+
+/* না চাপলে */
+function closePopup() {
+  pendingDay = null;
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* হ্যাঁ চাপলে — স্থায়ীভাবে কাটা */
+function confirmYes() {
+  if (pendingDay === null) return;
+  const day = pendingDay;
+  pendingDay = null;
+  document.getElementById('overlay').classList.remove('show');
+
+  if (state.cut.includes(day)) return;
+
+  state.cut.push(day);
+  state.totalSaved += day;
+  saveState();
+  showMsg('✓ ' + day + ' নম্বর বক্স কাটা হলো — ' + day + ' টাকা জমা', 'ok');
+  render();
+}
+
+function showMsg(text, type) {
+  const m = document.getElementById('msg');
+  m.style.display = 'block';
+  m.className = 'status ' + type;
+  m.textContent = text;
+  setTimeout(() => { m.style.display = 'none'; }, 2500);
+}
+
+function render() {
+  document.getElementById('totalSaved').textContent = formatTaka(state.totalSaved);
+  document.getElementById('cutCount').textContent = state.cut.length + ' / ' + TOTAL;
+  document.getElementById('leftCount').textContent = (TOTAL - state.cut.length);
+
+  // পুরো ভরতে আর কত লাগবে
+  const remaining = TOTAL_POSSIBLE - state.totalSaved;
+  document.getElementById('remainingAmount').textContent = formatTaka(remaining);
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const box = document.createElement('div');
+    const isCut = state.cut.includes(i);
+    box.className = 'box' + (isCut ? ' cut' : '');
+    box.textContent = i;
+    if (!isCut) {
+      box.onclick = () => askDeposit(i);
+    }
+    grid.appendChild(box);
+  }
+}
+
+/* ---------- ব্যাকআপ ---------- */
+function downloadBackup() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'rayhana-sayem-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showBackupMsg('✓ ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+}
+
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.cut)) throw new Error('bad');
+      state = data;
+      saveState();
+      render();
+      showBackupMsg('✓ ব্যাকআপ রিস্টোর হয়েছে');
+    } catch (err) {
+      showBackupMsg('⚠ ফাইলটি সঠিক ব্যাকআপ নয়');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function copyTextBackup() {
+  const text = JSON.stringify(state);
+  navigator.clipboard.writeText(text).then(() => {
+    showBackupMsg('✓ ব্যাকআপ টেক্সট কপি হয়েছে');
+  }).catch(() => {
+    showBackupMsg('⚠ কপি করা যায়নি');
+  });
+}
+
+function showBackupMsg(text) {
+  const m = document.getElementById('backupMsg');
+  m.style.display = 'block';
+  m.textContent = text;
+  setTimeout(() => { m.style.display = 'none'; }, 3000);
+}
+
+render();
+</script>
+</body>
+</html>
